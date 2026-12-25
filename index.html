@@ -467,7 +467,7 @@ details p{padding:0 0 1.125rem;color:var(--cinza);max-width:40rem}
   </div>
 </div>
 
-<!-- FAIXA DA PROMOÇÃO: início. Para encerrar antes do prazo, deixe data-fim vazio. -->
+<!-- FAIXA DA PROMOÇÃO: início. O contador reinicia a cada 72h a partir de data-fim. Para encerrar, deixe data-fim vazio. -->
 <div class="promo" id="promo" data-enfase="economia" data-fim="2026-12-26T15:30:00-03:00" role="region" aria-label="Promoção" hidden>
   <div class="promo__in">
     <div class="promo__selo"><span class="so-economia">R$ 50</span><span class="so-preco">20%</span><span>OFF</span></div>
@@ -483,19 +483,19 @@ details p{padding:0 0 1.125rem;color:var(--cinza);max-width:40rem}
 </div>
 <script>
 (function(){
-  var p=document.getElementById('promo'),raiz=document.documentElement,fim=Date.parse(p.dataset.fim),id;
+  var p=document.getElementById('promo'),raiz=document.documentElement,fim=Date.parse(p.dataset.fim),CICLO=72*3600*1000;
   if(isNaN(fim))return;
   function dois(n){return String(n).padStart(2,'0')}
   function tique(){
-    var r=Math.ceil((fim-Date.now())/1000);
+    /* tempo até o próximo fim de ciclo: ao zerar, volta para 72h; é o mesmo para todos os visitantes */
+    var r=Math.ceil((((fim-Date.now())%CICLO+CICLO)%CICLO||CICLO)/1000);
     /* promo-on troca a faixa azul pela vermelha e o texto do botão verde */
-    if(r<=0){p.hidden=true;raiz.classList.remove('promo-on');clearInterval(id);return}
     p.querySelector('[data-h]').textContent=dois(Math.floor(r/3600));
     p.querySelector('[data-m]').textContent=dois(Math.floor(r%3600/60));
     p.querySelector('[data-s]').textContent=dois(r%60);
     p.hidden=false;raiz.classList.add('promo-on');
   }
-  id=setInterval(tique,1000);tique();
+  setInterval(tique,1000);tique();
 })();
 </script>
 <!-- FAIXA DA PROMOÇÃO: fim -->
